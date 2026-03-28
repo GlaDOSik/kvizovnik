@@ -1,0 +1,653 @@
+basePath: /api
+definitions:
+  fiber.Error:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+  gorm.DeletedAt:
+    properties:
+      time:
+        type: string
+      valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
+  models.Answer:
+    properties:
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      isCorrect:
+        type: boolean
+      media:
+        $ref: '#/definitions/models.Media'
+      mediaID:
+        type: integer
+      questionID:
+        type: integer
+      text:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  models.AnswerType:
+    enum:
+    - text
+    - image
+    - free
+    type: string
+    x-enum-varnames:
+    - AnswerTypeText
+    - AnswerTypeImage
+    - AnswerTypeFree
+  models.Folder:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/models.Folder'
+        type: array
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      medias:
+        items:
+          $ref: '#/definitions/models.Media'
+        type: array
+      name:
+        type: string
+      parent:
+        $ref: '#/definitions/models.Folder'
+      parentID:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  models.Gap:
+    properties:
+      choices:
+        items:
+          $ref: '#/definitions/models.GapChoice'
+        type: array
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      isFreeText:
+        type: boolean
+      position:
+        type: integer
+      questionID:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  models.GapChoice:
+    properties:
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      gapID:
+        type: integer
+      id:
+        type: integer
+      isCorrect:
+        type: boolean
+      text:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  models.Media:
+    properties:
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      folder:
+        $ref: '#/definitions/models.Folder'
+      folderID:
+        type: integer
+      id:
+        type: integer
+      name:
+        type: string
+      path:
+        type: string
+      type:
+        description: '"image" or "sound"'
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  models.Question:
+    properties:
+      answerType:
+        $ref: '#/definitions/models.AnswerType'
+      answers:
+        items:
+          $ref: '#/definitions/models.Answer'
+        type: array
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      gaps:
+        items:
+          $ref: '#/definitions/models.Gap'
+        type: array
+      id:
+        type: integer
+      media:
+        $ref: '#/definitions/models.Media'
+      mediaID:
+        type: integer
+      quizID:
+        type: integer
+      text:
+        type: string
+      type:
+        $ref: '#/definitions/models.QuestionType'
+      updatedAt:
+        type: string
+    type: object
+  models.QuestionType:
+    enum:
+    - text
+    - image
+    - gaps
+    type: string
+    x-enum-varnames:
+    - QuestionTypeText
+    - QuestionTypeImage
+    - QuestionTypeGaps
+  models.Quiz:
+    properties:
+      configs:
+        items:
+          $ref: '#/definitions/models.QuizConfig'
+        type: array
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      folder:
+        $ref: '#/definitions/models.Folder'
+      folderID:
+        description: For cross quiz - source image folders (many-to-many, supersedes
+          FolderID)
+        type: integer
+      folders:
+        items:
+          $ref: '#/definitions/models.Folder'
+        type: array
+      id:
+        type: integer
+      name:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/models.Question'
+        type: array
+      stats:
+        items:
+          $ref: '#/definitions/models.QuizStat'
+        type: array
+      type:
+        $ref: '#/definitions/models.QuizType'
+      updatedAt:
+        type: string
+    type: object
+  models.QuizConfig:
+    properties:
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: integer
+      key:
+        type: string
+      quizID:
+        type: integer
+      type:
+        description: '"string", "int", "bool"'
+        type: string
+      updatedAt:
+        type: string
+      value:
+        type: string
+    type: object
+  models.QuizStat:
+    properties:
+      correctAnswers:
+        type: integer
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      finishedAt:
+        type: string
+      id:
+        type: integer
+      incorrectAnswers:
+        type: integer
+      quizID:
+        type: integer
+      startedAt:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  models.QuizType:
+    enum:
+    - standard
+    - cross
+    type: string
+    x-enum-varnames:
+    - QuizTypeStandard
+    - QuizTypeCross
+host: localhost:3000
+info:
+  contact: {}
+  description: Quiz learning application API
+  title: Kvizovnik API
+  version: "1.0"
+paths:
+  /folders:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Folder'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: List root folders
+      tags:
+      - folders
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Folder payload
+        in: body
+        name: folder
+        required: true
+        schema:
+          $ref: '#/definitions/models.Folder'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Folder'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Create a folder
+      tags:
+      - folders
+  /folders/{id}:
+    delete:
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Delete a folder
+      tags:
+      - folders
+    get:
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Folder'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Get a folder by ID
+      tags:
+      - folders
+  /folders/{id}/media:
+    get:
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Media'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: List media in a folder
+      tags:
+      - folders
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: File to upload
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Media'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Upload media to a folder
+      tags:
+      - folders
+  /folders/{id}/media/{mediaId}:
+    delete:
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Media ID
+        in: path
+        name: mediaId
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Delete a media item
+      tags:
+      - folders
+  /folders/flat:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Folder'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: List all folders (flat)
+      tags:
+      - folders
+  /quizzes:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Quiz'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: List all quizzes
+      tags:
+      - quizzes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Quiz payload
+        in: body
+        name: quiz
+        required: true
+        schema:
+          $ref: '#/definitions/models.Quiz'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Quiz'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Create a quiz
+      tags:
+      - quizzes
+  /quizzes/{id}:
+    delete:
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Delete a quiz
+      tags:
+      - quizzes
+    get:
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Quiz'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Get a quiz by ID
+      tags:
+      - quizzes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Quiz payload
+        in: body
+        name: quiz
+        required: true
+        schema:
+          $ref: '#/definitions/models.Quiz'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Quiz'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Update a quiz
+      tags:
+      - quizzes
+  /quizzes/{id}/stats:
+    get:
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.QuizStat'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Get stats for a quiz
+      tags:
+      - quizzes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Quiz ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Stat payload
+        in: body
+        name: stat
+        required: true
+        schema:
+          $ref: '#/definitions/models.QuizStat'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.QuizStat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/fiber.Error'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/fiber.Error'
+      summary: Record a completed quiz attempt
+      tags:
+      - quizzes
+swagger: "2.0"

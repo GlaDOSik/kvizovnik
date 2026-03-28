@@ -1,0 +1,21 @@
+{
+	"/": [
+		"src/routes/+layout.ts",
+		"src/routes/+layout.ts"
+	],
+	"/folders": [
+		"src/routes/+layout.ts"
+	],
+	"/quizzes": [
+		"src/routes/+layout.ts"
+	],
+	"/quizzes/new": [
+		"src/routes/+layout.ts"
+	],
+	"/quizzes/[id]": [
+		"src/routes/+layout.ts"
+	],
+	"/quizzes/[id]/take": [
+		"src/routes/+layout.ts"
+	]
+}

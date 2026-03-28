@@ -1,0 +1,1 @@
+import{s,o as n}from"../chunks/mt_mPAtX.js";import{S as e,i as r}from"../chunks/B0OOM_MK.js";import{g as a}from"../chunks/CV19mm8V.js";function i(o){return n(()=>{a("/quizzes")}),[]}class c extends e{constructor(t){super(),r(this,t,i,null,s,{})}}export{c as component};
